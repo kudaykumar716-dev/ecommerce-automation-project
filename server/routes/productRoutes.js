@@ -1,0 +1,2 @@
+const router = require('express').Router(); const c = require('../controllers/productController'); const { protect, authorize } = require('../middleware/auth'); const upload = require('../middleware/upload');
+router.get('/', c.list); router.get('/:slug', c.getOne); router.post('/', protect, authorize('admin'), upload.array('images', 5), c.create); router.patch('/:id', protect, authorize('admin'), c.update); router.delete('/:id', protect, authorize('admin'), c.remove); router.post('/:id/reviews', protect, c.review); module.exports = router;

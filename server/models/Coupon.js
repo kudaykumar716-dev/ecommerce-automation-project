@@ -1,0 +1,2 @@
+const mongoose = require('mongoose');
+module.exports = mongoose.model('Coupon', new mongoose.Schema({ code: { type: String, unique: true, uppercase: true }, type: { type: String, enum: ['percentage', 'fixed'], default: 'percentage' }, value: Number, minimumOrder: { type: Number, default: 0 }, expiresAt: Date, active: { type: Boolean, default: true }, usageLimit: Number, usedCount: { type: Number, default: 0 } }, { timestamps: true }));

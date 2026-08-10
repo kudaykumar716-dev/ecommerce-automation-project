@@ -1,0 +1,12 @@
+const crypto = require('crypto');
+const User = require('../models/User');
+const asyncHandler = require('../utils/asyncHandler');
+const ApiError = require('../utils/apiError');
+const createToken = require('../utils/token');
+const respond = (user, res, status = 200) => res.status(status).json({ success: true, token: createToken(user._id), user });
+exports.register = asyncHandler(async (req, res) => { const { name, email, password } = req.body; if (await User.exists({ email })) throw new ApiError(409, 'An account with this email already exists'); const user = await User.create({ name, email, password }); respond(user, res, 201); });
+exports.login = asyncHandler(async (req, res) => { const user = await User.findOne({ email: req.body.email }).select('+password'); if (!user || !(await user.matchesPassword(req.body.password))) throw new ApiError(401, 'Invalid email or password'); user.password = undefined; respond(user, res); });
+exports.me = asyncHandler(async (req, res) => res.json({ success: true, user: req.user }));
+exports.updateProfile = asyncHandler(async (req, res) => { const user = await User.findByIdAndUpdate(req.user._id, { name: req.body.name, avatar: req.body.avatar }, { new: true, runValidators: true }); res.json({ success: true, user }); });
+exports.forgotPassword = asyncHandler(async (req, res) => { const user = await User.findOne({ email: req.body.email }); if (user) { user.resetToken = crypto.randomBytes(24).toString('hex'); user.resetTokenExpires = Date.now() + 3600000; await user.save({ validateBeforeSave: false }); } res.json({ success: true, message: 'If an account exists, reset instructions have been prepared.' }); });
+exports.resetPassword = asyncHandler(async (req, res) => { const user = await User.findOne({ resetToken: req.params.token, resetTokenExpires: { $gt: Date.now() } }).select('+password'); if (!user) throw new ApiError(400, 'Reset link is invalid or expired'); user.password = req.body.password; user.resetToken = undefined; user.resetTokenExpires = undefined; await user.save(); respond(user, res); });

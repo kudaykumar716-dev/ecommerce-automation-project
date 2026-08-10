@@ -1,0 +1,2 @@
+const mongoose = require('mongoose');
+module.exports = mongoose.model('Review', new mongoose.Schema({ product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product', required: true }, user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true }, rating: { type: Number, min: 1, max: 5, required: true }, comment: { type: String, required: true } }, { timestamps: true, indexes: [{ unique: true, fields: { product: 1, user: 1 } }] }));

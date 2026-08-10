@@ -1,0 +1,1 @@
+const router = require('express').Router(); const c = require('../controllers/orderController'); const { protect, authorize } = require('../middleware/auth'); router.use(protect); router.get('/', c.list); router.post('/', c.create); router.get('/:id', c.getOne); router.patch('/:id/status', authorize('admin'), c.updateStatus); module.exports = router;

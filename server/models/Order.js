@@ -1,0 +1,5 @@
+const mongoose = require('mongoose');
+const { ORDER_STATUSES, PAYMENT_STATUSES } = require('../config/constants');
+const itemSchema = new mongoose.Schema({ product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product' }, name: String, image: String, price: Number, quantity: Number }, { _id: false });
+const addressSchema = new mongoose.Schema({ fullName: String, phone: String, line1: String, line2: String, city: String, state: String, postalCode: String, country: String }, { _id: false });
+module.exports = mongoose.model('Order', new mongoose.Schema({ user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true }, orderNumber: { type: String, unique: true, required: true }, items: [itemSchema], shippingAddress: addressSchema, subtotal: Number, discount: { type: Number, default: 0 }, shipping: { type: Number, default: 0 }, total: Number, coupon: String, status: { type: String, enum: ORDER_STATUSES, default: 'pending' }, payment: { provider: { type: String, default: 'pending' }, status: { type: String, enum: PAYMENT_STATUSES, default: 'pending' }, reference: String }, trackingNumber: String }, { timestamps: true }));
